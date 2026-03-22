@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Better Index — What Are You Actually Buying?</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+
+:root {
+–black:    #0a0a0a;
+–off-white:#f5f3ee;
+–cream:    #ede9e0;
+–warm-white:#faf8f4;
+–gold:     #b8975a;
+–gold-light:#d4b17a;
+–charcoal: #2a2a2a;
+–mid:      #6b6461;
+–light-rule:#ddd8d0;
+}
+
+html { scroll-behavior:smooth; }
+
+body {
+font-family:‘Montserrat’, sans-serif;
+background:var(–off-white);
+color:var(–black);
+min-height:100vh;
+}
+
+body::before {
+content:’’;
+position:fixed; inset:0;
+background-image:url(“data:image/svg+xml,%3Csvg viewBox=‘0 0 256 256’ xmlns=‘http://www.w3.org/2000/svg’%3E%3Cfilter id=‘noise’%3E%3CfeTurbulence type=‘fractalNoise’ baseFrequency=‘0.9’ numOctaves=‘4’ stitchTiles=‘stitch’/%3E%3C/filter%3E%3Crect width=‘100%25’ height=‘100%25’ filter=‘url(%23noise)’ opacity=‘0.03’/%3E%3C/svg%3E”);
+pointer-events:none; z-index:1000; opacity:0.4;
+}
+
+/* PROGRESS */
+.progress-track { position:fixed; top:0; left:0; right:0; height:2px; background:rgba(184,151,90,.15); z-index:200; }
+.progress-fill  { height:100%; background:linear-gradient(90deg,var(–charcoal),var(–gold)); transition:width .5s cubic-bezier(.4,0,.2,1); width:0%; }
+
+/* SCREENS */
+.screen { display:none; animation:revealIn .6s cubic-bezier(.4,0,.2,1) both; }
+.screen.active { display:block; }
+@keyframes revealIn { from{opacity:0;transform:translateY(24px)} to{opacity:1;transform:translateY(0)} }
+
+/* ══════════════════════════════
+COVER — exactly as screenshot
+══════════════════════════════ */
+#screen-intro {
+min-height:100vh;
+display:grid; grid-template-rows:auto 1fr auto;
+background:var(–black);
+color:var(–off-white);
+}
+
+.cover-header {
+padding:32px 48px;
+display:flex; justify-content:space-between; align-items:center;
+border-bottom:1px solid rgba(245,243,238,.1);
+}
+.cover-masthead {
+font-family:‘Playfair Display’, serif;
+font-size:13px; letter-spacing:.3em; text-transform:uppercase;
+color:var(–gold); font-weight:400;
+}
+.cover-issue {
+font-size:10px; letter-spacing:.2em; text-transform:uppercase;
+color:rgba(245,243,238,.4); font-weight:300;
+}
+
+.cover-hero {
+display:flex; flex-direction:column; justify-content:center;
+padding:64px 48px; position:relative; overflow:hidden;
+}
+.cover-hero::before {
+content:’’; position:absolute; top:-100px; right:-100px;
+width:500px; height:500px; border-radius:50%;
+background:radial-gradient(circle, rgba(184,151,90,.08) 0%, transparent 70%);
+pointer-events:none;
+}
+
+.cover-kicker {
+font-size:10px; letter-spacing:.3em; text-transform:uppercase;
+color:var(–gold); font-weight:600; margin-bottom:28px;
+display:flex; align-items:center; gap:12px;
+}
+.cover-kicker::before {
+content:’’; display:block; width:32px; height:1px; background:var(–gold);
+}
+
+.cover-headline {
+font-family:‘Playfair Display’, serif;
+font-size:clamp(48px,8vw,96px); line-height:.95; font-weight:900;
+color:var(–off-white); margin-bottom:8px; letter-spacing:-.02em;
+}
+.cover-headline-italic {
+font-family:‘Playfair Display’, serif; font-style:italic; font-weight:400;
+font-size:clamp(36px,6vw,72px); line-height:1;
+color:var(–gold-light); margin-bottom:40px; letter-spacing:-.01em;
+}
+
+.cover-deck {
+font-family:‘Cormorant Garamond’, serif;
+font-size:clamp(18px,2.5vw,24px); line-height:1.55;
+color:rgba(245,243,238,.65); max-width:560px; margin-bottom:52px;
+font-weight:300; font-style:italic;
+}
+
+.cover-rule { width:100%; height:1px; background:rgba(245,243,238,.1); margin-bottom:48px; }
+
+.cover-stats { display:flex; gap:48px; margin-bottom:56px; flex-wrap:wrap; }
+.cover-stat  { display:flex; flex-direction:column; gap:6px; }
+.cover-stat-num {
+font-family:‘Playfair Display’, serif;
+font-size:36px; color:var(–gold); line-height:1;
+}
+.cover-stat-label {
+font-size:9px; letter-spacing:.2em; text-transform:uppercase;
+color:rgba(245,243,238,.4); font-weight:400;
+}
+
+.btn-cover {
+display:inline-flex; align-items:center; gap:16px;
+background:var(–gold); color:var(–black); border:none;
+padding:18px 40px;
+font-family:‘Montserrat’, sans-serif; font-size:11px; font-weight:700;
+letter-spacing:.2em; text-transform:uppercase;
+cursor:pointer; transition:all .2s ease; width:fit-content;
+}
+.btn-cover:hover { background:var(–gold-light); transform:translateY(-2px); box-shadow:0 14px 36px rgba(184,151,90,.28); }
+.btn-arrow { font-size:16px; transition:transform .2s; }
+.btn-cover:hover .btn-arrow { transform:translateX(5px); }
+
+.cover-footer {
+padding:24px 48px;
+border-top:1px solid rgba(245,243,238,.08);
+display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px;
+}
+.cover-footer-text { font-size:10px; letter-spacing:.15em; text-transform:uppercase; color:rgba(245,243,238,.28); }
+
+/* ══════════════════════════════
+INNER NAV
+══════════════════════════════ */
+.inner-header {
+background:var(–black); padding:20px 48px;
+display:flex; justify-content:space-between; align-items:center;
+position:sticky; top:0; z-index:100;
+border-bottom:1px solid rgba(245,243,238,.08);
+}
+.inner-masthead {
+font-family:‘Playfair Display’, serif;
+font-size:12px; letter-spacing:.25em; text-transform:uppercase; color:var(–gold);
+}
+.inner-step {
+font-size:10px; letter-spacing:.15em; text-transform:uppercase;
+color:rgba(245,243,238,.4);
+}
+
+/* ══════════════════════════════
+INNER BODY
+══════════════════════════════ */
+.inner-body { max-width:880px; margin:0 auto; padding:64px 48px 110px; }
+
+.section-kicker {
+font-size:10px; letter-spacing:.3em; text-transform:uppercase;
+color:var(–gold); font-weight:600; margin-bottom:16px;
+display:flex; align-items:center; gap:12px;
+}
+.section-kicker::before { content:’’; display:block; width:24px; height:1px; background:var(–gold); }
+
+.section-headline {
+font-family:‘Playfair Display’, serif;
+font-size:clamp(34px,5.5vw,60px); line-height:1.04; font-weight:700;
+color:var(–black); margin-bottom:10px; letter-spacing:-.025em;
+}
+.section-headline em { font-style:italic; font-weight:400; color:var(–black); }
+
+.section-subhead {
+font-family:‘Cormorant Garamond’, serif;
+font-size:20px; line-height:1.55; color:var(–mid);
+margin-bottom:52px; font-style:italic; font-weight:300;
+}
+
+.section-rule { width:100%; height:1px; background:var(–light-rule); margin:44px 0; }
+
+/* ══════════════════════════════
+CATEGORY
+══════════════════════════════ */
+.cat-block { margin-bottom:60px; }
+
+.cat-label-row {
+display:flex; align-items:baseline; gap:16px;
+margin-bottom:18px; padding-bottom:14px;
+border-bottom:2px solid var(–black);
+}
+.cat-number {
+font-family:‘Playfair Display’, serif;
+font-size:12px; color:var(–gold); letter-spacing:.1em; font-weight:400;
+}
+.cat-title {
+font-family:‘Playfair Display’, serif;
+font-size:24px; font-weight:700; color:var(–black); letter-spacing:-.01em;
+}
+.cat-byline {
+font-size:10px; letter-spacing:.15em; text-transform:uppercase;
+color:var(–mid); margin-left:auto; font-weight:400;
+}
+
+/* ══════════════════════════════
+PRODUCT GRID — 2 col, sexy
+══════════════════════════════ */
+.product-grid {
+display:grid; grid-template-columns:repeat(2,1fr); gap:10px;
+}
+
+.product-card {
+background:var(–warm-white);
+border:1px solid var(–light-rule);
+border-radius:3px;
+padding:22px 24px;
+cursor:pointer;
+transition:all .2s cubic-bezier(.4,0,.2,1);
+position:relative; user-select:none;
+min-height:104px;
+}
+
+/* gold left bar on hover/selected */
+.product-card::after {
+content:’’; position:absolute; left:0; top:16%; bottom:16%;
+width:2px; background:var(–gold); border-radius:0 2px 2px 0;
+opacity:0; transition:opacity .2s;
+}
+.product-card:hover::after { opacity:.5; }
+.product-card.selected::after { opacity:1; }
+
+.product-card:hover {
+border-color:rgba(10,10,10,.2); background:var(–cream);
+transform:translateY(-2px); box-shadow:0 10px 28px rgba(10,10,10,.08);
+}
+.product-card.selected {
+border-color:var(–black); background:var(–black);
+transform:translateY(-2px); box-shadow:0 10px 28px rgba(10,10,10,.22);
+}
+
+.check-mark {
+position:absolute; top:16px; right:18px;
+width:20px; height:20px; border-radius:50%;
+border:1px solid var(–light-rule);
+display:flex; align-items:center; justify-content:center;
+font-size:9px; font-weight:700; color:transparent;
+transition:all .2s;
+}
+.product-card.selected .check-mark {
+background:var(–gold); border-color:var(–gold); color:var(–black);
+}
+
+.product-name {
+font-family:‘Playfair Display’, serif;
+font-size:17px; font-weight:700; color:var(–black);
+margin-bottom:7px; margin-right:28px; line-height:1.2;
+transition:color .2s; letter-spacing:-.01em;
+}
+.product-card.selected .product-name { color:var(–gold-light); }
+
+.product-desc {
+font-size:12px; color:var(–mid); line-height:1.6; font-weight:400;
+transition:color .2s;
+}
+.product-card.selected .product-desc { color:rgba(245,243,238,.5); }
+
+.selected-tally {
+font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+color:var(–mid); margin-top:14px;
+}
+.selected-tally span {
+font-family:‘Playfair Display’, serif; font-size:20px;
+color:var(–black); letter-spacing:0;
+}
+
+/* ══════════════════════════════
+QUESTIONS
+══════════════════════════════ */
+.question-block { margin-bottom:56px; }
+
+.q-number {
+font-size:10px; letter-spacing:.25em; text-transform:uppercase;
+color:var(–gold); font-weight:600; margin-bottom:14px;
+}
+.q-text {
+font-family:‘Playfair Display’, serif;
+font-size:clamp(22px,3.8vw,36px); line-height:1.2;
+color:var(–black); margin-bottom:28px;
+font-weight:700; letter-spacing:-.015em;
+}
+
+.options-stack { display:flex; flex-direction:column; gap:8px; }
+
+.option {
+background:var(–warm-white); border:1px solid var(–light-rule);
+border-radius:3px; padding:20px 24px;
+cursor:pointer; transition:all .15s ease;
+display:flex; align-items:center; gap:20px; user-select:none;
+position:relative;
+}
+.option::after {
+content:’’; position:absolute; left:0; top:20%; bottom:20%;
+width:2px; background:var(–gold); border-radius:0 2px 2px 0;
+opacity:0; transition:opacity .15s;
+}
+.option:hover::after { opacity:.4; }
+.option.selected::after { opacity:1; }
+
+.option:hover   { border-color:rgba(10,10,10,.18); background:var(–cream); }
+.option.selected{ border-color:var(–black); background:var(–black); }
+
+.option-letter {
+font-family:‘Playfair Display’, serif; font-size:16px; font-weight:700;
+color:var(–gold); min-width:22px; transition:color .15s;
+}
+.option.selected .option-letter { color:rgba(184,151,90,.5); }
+
+.option-text {
+font-size:15px; font-weight:400; color:var(–black);
+line-height:1.4; transition:color .15s; flex:1;
+}
+.option.selected .option-text { color:var(–off-white); }
+
+.option-check {
+width:20px; height:20px; border-radius:50%; background:var(–gold);
+display:flex; align-items:center; justify-content:center;
+font-size:9px; font-weight:700; color:var(–black);
+opacity:0; transition:opacity .15s; flex-shrink:0;
+}
+.option.selected .option-check { opacity:1; }
+
+/* ══════════════════════════════
+BUTTONS
+══════════════════════════════ */
+.btn-primary {
+display:inline-flex; align-items:center; gap:14px;
+background:var(–black); color:var(–off-white); border:none;
+padding:18px 40px; border-radius:2px;
+font-family:‘Montserrat’, sans-serif; font-size:11px; font-weight:700;
+letter-spacing:.2em; text-transform:uppercase;
+cursor:pointer; transition:all .2s ease;
+}
+.btn-primary:hover { background:var(–charcoal); transform:translateY(-2px); box-shadow:0 12px 28px rgba(10,10,10,.2); }
+
+.btn-ghost {
+display:inline-flex; align-items:center; gap:10px;
+background:transparent; color:var(–mid);
+border:1px solid var(–light-rule); border-radius:2px;
+padding:16px 28px;
+font-family:‘Montserrat’, sans-serif; font-size:10px; font-weight:600;
+letter-spacing:.15em; text-transform:uppercase;
+cursor:pointer; transition:all .15s ease;
+}
+.btn-ghost:hover { border-color:var(–black); color:var(–black); }
+
+.btn-row { display:flex; gap:14px; align-items:center; margin-top:52px; flex-wrap:wrap; }
+
+/* ══════════════════════════════
+RESULTS
+══════════════════════════════ */
+.results-lede {
+font-family:‘Cormorant Garamond’, serif;
+font-size:22px; line-height:1.6; color:var(–charcoal);
+margin-bottom:52px; font-style:italic;
+border-left:2px solid var(–gold); padding-left:24px;
+}
+
+.your-selections {
+background:var(–black); padding:32px 36px; margin-bottom:52px; border-radius:3px;
+}
+.selections-label {
+font-size:9px; letter-spacing:.3em; text-transform:uppercase;
+color:var(–gold); font-weight:600; margin-bottom:16px;
+}
+.selections-tags { display:flex; flex-wrap:wrap; gap:8px; }
+.stag {
+border:1px solid rgba(245,243,238,.18); color:var(–off-white);
+font-size:11px; font-weight:500; padding:6px 14px;
+letter-spacing:.05em; border-radius:2px;
+}
+
+.results-section-label {
+font-size:9px; letter-spacing:.3em; text-transform:uppercase;
+color:var(–mid); font-weight:600; margin-bottom:22px;
+display:flex; align-items:center; gap:16px;
+}
+.results-section-label::after { content:’’; flex:1; height:1px; background:var(–light-rule); }
+
+.bar-item {
+display:grid; grid-template-columns:180px 1fr 48px;
+align-items:center; gap:16px; margin-bottom:16px;
+}
+.bar-label { font-size:13px; color:var(–black); font-weight:500; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.bar-label.yours { color:var(–black); font-weight:700; }
+.bar-track { height:3px; background:var(–cream); border-radius:2px; overflow:hidden; }
+.bar-fill  { height:100%; background:var(–charcoal); border-radius:2px; transition:width 1.3s cubic-bezier(.4,0,.2,1); width:0%; }
+.bar-fill.yours { background:var(–gold); }
+.bar-pct { font-family:‘Playfair Display’, serif; font-size:15px; color:var(–mid); text-align:right; }
+
+.insight-pull {
+border-top:1.5px solid var(–black); border-bottom:1px solid var(–light-rule);
+padding:28px 0; margin-bottom:8px;
+}
+.pull-kicker {
+font-size:9px; letter-spacing:.25em; text-transform:uppercase;
+color:var(–gold); font-weight:600; margin-bottom:12px;
+}
+.pull-text {
+font-family:‘Cormorant Garamond’, serif;
+font-size:21px; line-height:1.55; color:var(–black); font-weight:400;
+}
+.pull-text strong { font-weight:600; }
+
+.about-block { background:var(–black); padding:40px 40px; margin-top:52px; border-radius:3px; }
+.about-kicker {
+font-size:9px; letter-spacing:.3em; text-transform:uppercase;
+color:rgba(184,151,90,.6); font-weight:600; margin-bottom:10px;
+}
+.about-headline {
+font-family:‘Playfair Display’, serif;
+font-size:28px; font-weight:700; color:var(–gold-light); margin-bottom:14px;
+}
+.about-body { font-size:14px; color:rgba(245,243,238,.55); line-height:1.85; font-weight:300; }
+.about-body strong { color:rgba(245,243,238,.85); font-weight:600; }
+
+/* RESPONSIVE */
+@media(max-width:640px){
+.cover-header,.cover-hero,.cover-footer,.inner-header { padding-left:24px; padding-right:24px; }
+.inner-body { padding:44px 24px 80px; }
+.product-grid { grid-template-columns:1fr; }
+.cover-stats { gap:28px; }
+.bar-item { grid-template-columns:120px 1fr 36px; }
+.cat-byline { display:none; }
+.section-subhead { font-size:18px; }
+}
+@media(min-width:641px) and (max-width:860px){
+.product-grid { grid-template-columns:repeat(2,1fr); }
+}
+
+/* WRITE-IN FIELDS */
+.writein-wrap {
+margin-top:10px;
+position:relative;
+}
+.writein-label {
+font-size:10px; font-weight:600;
+letter-spacing:.18em; text-transform:uppercase;
+color:var(–gold); margin-bottom:8px; display:block;
+}
+.writein-input {
+width:100%; background:var(–warm-white);
+border:1px solid var(–light-rule); border-radius:3px;
+padding:16px 20px; font-family:‘Montserrat’, sans-serif;
+font-size:14px; font-weight:400; color:var(–black);
+outline:none; transition:border-color .15s;
+resize:none;
+}
+.writein-input::placeholder { color:var(–mid); font-weight:300; }
+.writein-input:focus { border-color:var(–gold); background:var(–cream); }
+</style>
+
+</head>
+<body>
+
+<div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+
+<!-- COVER -->
+
+<div class="screen active" id="screen-intro">
+  <div class="cover-header">
+    <span class="cover-masthead">The Better Index</span>
+    <span class="cover-issue">Vol. I — 2026</span>
+  </div>
+  <div class="cover-hero">
+    <div class="cover-kicker">Neighborhood Intelligence Report</div>
+    <div class="cover-headline">WHAT ARE</div>
+    <div class="cover-headline">YOU</div>
+    <div class="cover-headline-italic">actually buying?</div>
+    <p class="cover-deck">The better-for-you category is a $300 billion market full of big claims and small print. Before we investigate the brands, we want to know what's already on your radar.</p>
+    <div class="cover-rule"></div>
+    <div class="cover-stats">
+      <div class="cover-stat"><span class="cover-stat-num">6</span><span class="cover-stat-label">Categories</span></div>
+      <div class="cover-stat"><span class="cover-stat-num">30+</span><span class="cover-stat-label">Brands</span></div>
+      <div class="cover-stat"><span class="cover-stat-num">2</span><span class="cover-stat-label">Minutes</span></div>
+    </div>
+    <button class="btn-cover" onclick="goTo('screen-products')">Begin the survey <span class="btn-arrow">→</span></button>
+  </div>
+  <div class="cover-footer">
+    <span class="cover-footer-text">Anonymous · No email required</span>
+    <span class="cover-footer-text">Results shared with all participants</span>
+  </div>
+</div>
+
+<!-- PRODUCTS -->
+
+<div class="screen" id="screen-products">
+  <div class="inner-header">
+    <span class="inner-masthead">The Better Index</span>
+    <span class="inner-step">Part I — Products</span>
+  </div>
+  <div class="inner-body">
+    <div class="section-kicker">The Survey</div>
+    <h1 class="section-headline">Which of these are<br><em>on your radar?</em></h1>
+    <p class="section-subhead">Check everything that catches your eye — tried it, want to try it, or would reach for it on your next grocery run.</p>
+
+```
+<div class="cat-block">
+  <div class="cat-label-row"><span class="cat-number">I.</span><span class="cat-title">Brain Health</span><span class="cat-byline">Cognitive function & memory</span></div>
+  <div class="product-grid">
+    <div class="product-card" data-product="MOSH" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">MOSH</div><div class="product-desc">Brain health protein bars. Lion's mane + omega-3s. Co-founded by Maria Shriver.</div></div>
+    <div class="product-card" data-product="Pym" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Pym</div><div class="product-desc">Brain health gummies with clinically-studied nootropic ingredients.</div></div>
+    <div class="product-card" data-product="Neurogum" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Neurogum</div><div class="product-desc">Nootropic gum. Caffeine + L-theanine for clean, focused energy.</div></div>
+    <div class="product-card" data-product="MudWtr" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">MudWtr</div><div class="product-desc">Coffee alternative. Mushrooms + adaptogens. A quarter the caffeine.</div></div>
+    <div class="product-card" data-product="Thesis" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Thesis</div><div class="product-desc">Personalized nootropic blends developed with a neuroscientist.</div></div>
+    <div class="product-card" data-product="Alpha Brain" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Alpha Brain</div><div class="product-desc">Onnit's flagship cognitive supplement. Bacopa + Cat's Claw.</div></div>
+  </div>
+  <div class="writein-wrap">
+    <span class="writein-label">Not seeing something? Add it here</span>
+    <input type="text" class="writein-input" id="writein_brain" placeholder="Brand or product not listed above..." />
+  </div>
+</div>
+
+<div class="cat-block">
+  <div class="cat-label-row"><span class="cat-number">II.</span><span class="cat-title">Gut Health</span><span class="cat-byline">Microbiome & digestion</span></div>
+  <div class="product-grid">
+    <div class="product-card" data-product="Seed DS-01" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Seed DS-01</div><div class="product-desc">Clinically studied synbiotic. 24 strains, probiotic + prebiotic.</div></div>
+    <div class="product-card" data-product="Olipop" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Olipop</div><div class="product-desc">Prebiotic soda. Low sugar, plant fiber — tastes like the real thing.</div></div>
+    <div class="product-card" data-product="Poppi" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Poppi</div><div class="product-desc">Apple cider vinegar prebiotic soda. Bold flavors, clean label.</div></div>
+    <div class="product-card" data-product="SuperGut" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">SuperGut</div><div class="product-desc">Prebiotic fiber shakes targeting the gut-brain connection.</div></div>
+    <div class="product-card" data-product="GT's Synergy" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">GT's Synergy</div><div class="product-desc">Raw organic kombucha with live cultures. The original.</div></div>
+    <div class="product-card" data-product="Pendulum" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Pendulum</div><div class="product-desc">Metabolic health probiotics. Clinically studied for glucose control.</div></div>
+  </div>
+  <div class="writein-wrap">
+    <span class="writein-label">Not seeing something? Add it here</span>
+    <input type="text" class="writein-input" id="writein_gut" placeholder="Brand or product not listed above..." />
+  </div>
+</div>
+
+<div class="cat-block">
+  <div class="cat-label-row"><span class="cat-number">III.</span><span class="cat-title">Protein & Recovery</span><span class="cat-byline">Clean fuel & muscle support</span></div>
+  <div class="product-grid">
+    <div class="product-card" data-product="Chomps" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Chomps</div><div class="product-desc">Grass-fed meat sticks. No junk. Just clean protein on the go.</div></div>
+    <div class="product-card" data-product="AG1" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">AG1</div><div class="product-desc">75 vitamins, minerals & whole-food ingredients in one scoop.</div></div>
+    <div class="product-card" data-product="Momentous" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Momentous</div><div class="product-desc">NSF-certified protein. Trusted by pro athletes and military.</div></div>
+    <div class="product-card" data-product="Sakara" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Sakara</div><div class="product-desc">Plant-based nutrition programs. Wellness as a full lifestyle.</div></div>
+    <div class="product-card" data-product="Needed" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Needed</div><div class="product-desc">Women-focused protein & prenatal nutrition, clinician-designed.</div></div>
+    <div class="product-card" data-product="Equip Prime" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Equip Prime</div><div class="product-desc">Beef protein isolate. Dairy-free, one clean ingredient.</div></div>
+  </div>
+  <div class="writein-wrap">
+    <span class="writein-label">Not seeing something? Add it here</span>
+    <input type="text" class="writein-input" id="writein_protein" placeholder="Brand or product not listed above..." />
+  </div>
+</div>
+
+<div class="cat-block">
+  <div class="cat-label-row"><span class="cat-number">IV.</span><span class="cat-title">Heart Health</span><span class="cat-byline">Cardiovascular & longevity</span></div>
+  <div class="product-grid">
+    <div class="product-card" data-product="Levels" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Levels</div><div class="product-desc">Continuous glucose monitoring. See exactly how food affects you.</div></div>
+    <div class="product-card" data-product="Beekeeper's" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Beekeeper's</div><div class="product-desc">Propolis, honey & immune support. Science-backed hive products.</div></div>
+    <div class="product-card" data-product="Heart & Soil" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Heart & Soil</div><div class="product-desc">Organ meat supplements for ancestral nutrition.</div></div>
+    <div class="product-card" data-product="Qualia" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Qualia</div><div class="product-desc">Cellular rejuvenation supplements for longevity.</div></div>
+    <div class="product-card" data-product="Corti" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Corti</div><div class="product-desc">Cortisol-balancing supplement for stress response and recovery.</div></div>
+    <div class="product-card" data-product="Beam" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Beam</div><div class="product-desc">CBD + functional sleep and recovery. Clean formulas.</div></div>
+  </div>
+  <div class="writein-wrap">
+    <span class="writein-label">Not seeing something? Add it here</span>
+    <input type="text" class="writein-input" id="writein_heart" placeholder="Brand or product not listed above..." />
+  </div>
+</div>
+
+<div class="cat-block">
+  <div class="cat-label-row"><span class="cat-number">V.</span><span class="cat-title">Energy & Focus</span><span class="cat-byline">Clean energy, no crash</span></div>
+  <div class="product-grid">
+    <div class="product-card" data-product="Recess" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Recess</div><div class="product-desc">Hemp + adaptogens in a can. Calm focus without the spike.</div></div>
+    <div class="product-card" data-product="Hiyo" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Hiyo</div><div class="product-desc">Social tonic. Non-alcoholic with adaptogens for presence.</div></div>
+    <div class="product-card" data-product="Super Coffee" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Super Coffee</div><div class="product-desc">Protein + MCT coffee. Zero sugar, sustained energy.</div></div>
+    <div class="product-card" data-product="Clevr Blends" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Clevr Blends</div><div class="product-desc">Adaptogen lattes with oat milk + mushrooms. Oprah-backed.</div></div>
+    <div class="product-card" data-product="Four Sigmatic" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Four Sigmatic</div><div class="product-desc">Mushroom coffee blends for sustained energy and immunity.</div></div>
+    <div class="product-card" data-product="De Soi" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">De Soi</div><div class="product-desc">Non-alcoholic aperitifs with adaptogens. For social rituals.</div></div>
+  </div>
+  <div class="writein-wrap">
+    <span class="writein-label">Not seeing something? Add it here</span>
+    <input type="text" class="writein-input" id="writein_energy" placeholder="Brand or product not listed above..." />
+  </div>
+</div>
+
+<div class="cat-block">
+  <div class="cat-label-row"><span class="cat-number">VI.</span><span class="cat-title">Hydration & Electrolytes</span><span class="cat-byline">Functional water & recovery</span></div>
+  <div class="product-grid">
+    <div class="product-card" data-product="Leisure Hydration" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Leisure Hydration</div><div class="product-desc">Electrolytes + functional ingredients built for everyday life.</div></div>
+    <div class="product-card" data-product="Liquid IV" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Liquid IV</div><div class="product-desc">Hydration multiplier. Cellular Transport Technology.</div></div>
+    <div class="product-card" data-product="LMNT" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">LMNT</div><div class="product-desc">High-sodium electrolyte packets. Zero sugar, science-forward.</div></div>
+    <div class="product-card" data-product="Cali Water" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Cali Water</div><div class="product-desc">Cactus water with antioxidants and natural electrolytes.</div></div>
+    <div class="product-card" data-product="Cure Hydration" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Cure Hydration</div><div class="product-desc">Coconut water electrolytes. Clean ingredients, no compromise.</div></div>
+    <div class="product-card" data-product="Waterboy" onclick="toggleProduct(this)"><div class="check-mark">✓</div><div class="product-name">Waterboy</div><div class="product-desc">Recovery + daily hydration mix. The morning-after essential.</div></div>
+  </div>
+  <div class="writein-wrap">
+    <span class="writein-label">Not seeing something? Add it here</span>
+    <input type="text" class="writein-input" id="writein_hydration" placeholder="Brand or product not listed above..." />
+  </div>
+</div>
+
+<div class="section-rule"></div>
+<p class="selected-tally"><span id="selectedCount">0</span> products selected</p>
+<div class="btn-row">
+  <button class="btn-primary" onclick="goTo('screen-frequency')">Continue to questions →</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- QUESTIONS -->
+
+<div class="screen" id="screen-frequency">
+  <div class="inner-header">
+    <span class="inner-masthead">The Better Index</span>
+    <span class="inner-step">Part II — Your Habits</span>
+  </div>
+  <div class="inner-body">
+    <div class="section-kicker">Four Questions</div>
+    <h1 class="section-headline">How do you<br><em>actually</em> think<br>about this?</h1>
+    <p class="section-subhead">No right answers. We're building a real picture of what wellness means to people who live here.</p>
+    <div class="section-rule"></div>
+
+```
+<div class="question-block">
+  <div class="q-number">Question 01</div>
+  <div class="q-text">How often do you actively think about what you're putting in your body?</div>
+  <div class="options-stack">
+    <div class="option" data-q="q1" data-val="Every meal" onclick="selectOption(this)"><span class="option-letter">A</span><span class="option-text">Every meal — it's a daily practice for me</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q1" data-val="A few times a week" onclick="selectOption(this)"><span class="option-letter">B</span><span class="option-text">A few times a week — I'm pretty conscious about it</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q1" data-val="When I remember" onclick="selectOption(this)"><span class="option-letter">C</span><span class="option-text">When I remember — I want to be more intentional</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q1" data-val="Rarely" onclick="selectOption(this)"><span class="option-letter">D</span><span class="option-text">Rarely — I'm just starting to pay attention</span><span class="option-check">✓</span></div>
+  </div>
+</div>
+
+<div class="question-block">
+  <div class="q-number">Question 02</div>
+  <div class="q-text">What stops you from buying better-for-you products more often?</div>
+  <div class="options-stack">
+    <div class="option" data-q="q2" data-val="Price" onclick="selectOption(this)"><span class="option-letter">A</span><span class="option-text">Price — the premium is hard to justify right now</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q2" data-val="Not sure what works" onclick="selectOption(this)"><span class="option-letter">B</span><span class="option-text">I can't tell what actually works vs. good marketing</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q2" data-val="Hard to find" onclick="selectOption(this)"><span class="option-letter">C</span><span class="option-text">Hard to find — not always stocked where I shop</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q2" data-val="Already buying them" onclick="selectOption(this)"><span class="option-letter">D</span><span class="option-text">Nothing stops me — I already buy them regularly</span><span class="option-check">✓</span></div>
+  </div>
+</div>
+
+<div class="question-block">
+  <div class="q-number">Question 03</div>
+  <div class="q-text">Do you use a credit card that earns rewards on grocery or wellness purchases?</div>
+  <div class="options-stack">
+    <div class="option" data-q="q3" data-val="Always" onclick="selectOption(this)"><span class="option-letter">A</span><span class="option-text">Always — I optimize every purchase</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q3" data-val="Sometimes" onclick="selectOption(this)"><span class="option-letter">B</span><span class="option-text">Sometimes — I think about it but not consistently</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q3" data-val="Never" onclick="selectOption(this)"><span class="option-letter">C</span><span class="option-text">Never — I don't have a card that does that</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q3" data-val="Want better options" onclick="selectOption(this)"><span class="option-letter">D</span><span class="option-text">I'd love better options — I'm not happy with what I have</span><span class="option-check">✓</span></div>
+  </div>
+</div>
+
+<div class="question-block">
+  <div class="q-number">Question 04</div>
+  <div class="q-text">Where do you usually shop for health and wellness products?</div>
+  <div class="options-stack">
+    <div class="option" data-q="q4" data-val="Farm box" onclick="selectOption(this)"><span class="option-letter">A</span><span class="option-text">Farm box delivery — I subscribe to fresh local produce</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q4" data-val="Farmers market" onclick="selectOption(this)"><span class="option-letter">B</span><span class="option-text">Farmers market — I go regularly for fresh and local</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q4" data-val="Specialty grocery" onclick="selectOption(this)"><span class="option-letter">C</span><span class="option-text">Whole Foods, Erewhon, or Sprouts — my go-to stores</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q4" data-val="Online" onclick="selectOption(this)"><span class="option-letter">D</span><span class="option-text">Amazon or direct from brand — I order online mostly</span><span class="option-check">✓</span></div>
+    <div class="option" data-q="q4" data-val="Regular grocery" onclick="selectOption(this)"><span class="option-letter">E</span><span class="option-text">Regular grocery store — I grab what's available</span><span class="option-check">✓</span></div>
+  </div>
+</div>
+
+<div class="btn-row">
+  <button class="btn-primary" onclick="goToResults()">See the findings →</button>
+  <button class="btn-ghost" onclick="goTo('screen-products')">← Back</button>
+</div>
+```
+
+  </div>
+</div>
+
+<!-- RESULTS -->
+
+<div class="screen" id="screen-results">
+  <div class="inner-header">
+    <span class="inner-masthead">The Better Index</span>
+    <span class="inner-step">The Findings</span>
+  </div>
+  <div class="inner-body">
+    <div class="section-kicker">Results</div>
+    <h1 class="section-headline">Here's what your<br><em>neighbors</em> said.</h1>
+    <p class="results-lede" id="resultsLede"></p>
+
+```
+<div class="your-selections">
+  <div class="selections-label">Your selections</div>
+  <div class="selections-tags" id="selectionTags"></div>
+</div>
+
+<div class="results-section-label">Most intriguing brands in the building</div>
+<div id="barsContainer" style="margin-bottom:52px;"></div>
+<div id="insightPulls"></div>
+
+<div class="section-rule"></div>
+
+<div class="about-block">
+  <div class="about-kicker">About This Survey</div>
+  <div class="about-headline">The Better Index</div>
+  <p class="about-body">This survey is part of <strong>The Better Index</strong> — an investigative series on the brands, founders, and science behind the better-for-you consumer space. We ask the questions promotional media doesn't.<br><br>Our pilot episode features the founder who convinced Gavin Newsom's team to mandate allergen transparency at restaurants across California.<br><br><strong>Curious about what we're building? Reply to the apartment email.</strong></p>
+</div>
+
+<div class="btn-row" style="margin-top:44px;">
+  <button class="btn-primary" onclick="goTo('screen-intro');resetAll()">Start over →</button>
+</div>
+```
+
+  </div>
+</div>
+
+<script>
+const state={
+  selected:new Set(), answers:{},
+  base:{"LMNT":74,"Olipop":70,"Chomps":67,"AG1":64,"Liquid IV":60,"Seed DS-01":55,"MudWtr":52,"MOSH":49,"Poppi":46,"Recess":43,"Neurogum":40,"Pym":37,"Leisure Hydration":35,"Super Coffee":31,"Momentous":28,"Clevr Blends":24,"Four Sigmatic":21,"Hiyo":18},
+  q1map:{"Every meal":{k:"The Converted",t:"You're in the top 18% who think about nutrition at every meal. Most neighbors are in the 'few times a week' camp. <strong>The gap between intention and habit is exactly where this category lives and dies.</strong>"},"A few times a week":{k:"The Majority",t:"43% said the same. The better-for-you category is built for exactly this person. <strong>The brands winning here make the conscious choice the convenient one.</strong>"},"When I remember":{k:"The Honest Answer",t:"27% said the same — and we respect it. <strong>The brands that win this group aren't the ones with the best science deck. They show up in the right moment.</strong>"},"Rarely":{k:"The Opportunity",t:"12% said the same. You're exactly who this category needs to reach and almost completely fails to. <strong>The credibility gap starts here.</strong>"}},
+  q4map:{"Farm box":{k:"The Committed",t:"Farm box subscribers are the highest-intent wellness consumers in this survey. <strong>You are already paying for provenance, quality, and values — the better-for-you brands on this list are a natural extension of how you already live.</strong>"},"Farmers market":{k:"The Intentional",t:"Regular farmers market shoppers vote with their feet and their wallet every week. <strong>You already understand that where food comes from matters as much as what it contains.</strong>"},"Specialty grocery":{k:"The Converted",t:"Whole Foods, Erewhon, and Sprouts shoppers are the core customer for every brand in this survey. <strong>You are shopping in the right places — the question is whether the brands on the shelf are earning your trust.</strong>"},"Online":{k:"The Optimizer",t:"Direct-to-consumer wellness is growing faster than retail. <strong>Buying direct means better prices, better access to newer brands, and a direct relationship with the founders building them.</strong>"},"Regular grocery":{k:"The Opportunity",t:"Most better-for-you brands are now in regular grocery stores. <strong>The next time you shop, three of the brands in this survey are probably already on the shelf next to what you normally buy.</strong>"}},
+  q3map:{"Always":{k:"The Optimizer",t:"You are already playing the game most people do not know exists. <strong>The brands you buy and the card you use are both part of the same thesis.</strong>"},"Sometimes":{k:"The Aware",t:"You know the opportunity is there. <strong>The gap between sometimes and always is usually just not having the right card for your actual spending habits.</strong>"},"Never":{k:"The Opportunity",t:"Most people leave grocery and wellness rewards on the table every month. <strong>A single card change can effectively discount everything in this survey by 3 to 6 percent.</strong>"},"Want better options":{k:"The Underserved",t:"Most rewards cards are built around travel and dining. <strong>Wellness and grocery optimization is the next frontier — and the brands in this survey know it.</strong>"}},
+  q2map:{"Price":{k:"The Premium Problem",t:"31% cited price as the main barrier. <strong>The brands solving this aren't getting cheaper — they're getting better at making the premium feel worth it.</strong>"},"Not sure what works":{k:"The Credibility Gap",t:"45% — nearly half — said they can't tell what's real versus good marketing. <strong>This is the number that keeps us up at night. It's exactly why The Better Index exists.</strong>"},"Hard to find":{k:"The Distribution Shift",t:"Only 9% said availability is the barrier. <strong>The real problem was never distribution. It was always trust.</strong>"},"Already buying them":{k:"The Converted",t:"16% are already in. They know what Seed is. They've tried LMNT. <strong>They're the most powerful word-of-mouth force in the category.</strong>"}}
+};
+
+function progress(p){document.getElementById('progressFill').style.width=p+'%';}
+function goTo(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  const el=document.getElementById(id);el.classList.remove('active');void el.offsetWidth;el.classList.add('active');
+  progress({'screen-intro':0,'screen-products':20,'screen-frequency':65,'screen-results':100}[id]||0);
+  if(id==='screen-products'){
+    setTimeout(()=>{ const g=document.querySelector('#screen-products .section-kicker'); if(g){ const top=g.getBoundingClientRect().top+window.scrollY-80; window.scrollTo({top:top,behavior:'smooth'}); }},420);
+  } else { window.scrollTo({top:0,behavior:'smooth'}); }
+}
+function toggleProduct(c){const p=c.dataset.product;state.selected.has(p)?(state.selected.delete(p),c.classList.remove('selected')):(state.selected.add(p),c.classList.add('selected'));document.getElementById('selectedCount').textContent=state.selected.size;}
+function selectOption(o){const q=o.dataset.q;document.querySelectorAll(`[data-q="${q}"]`).forEach(x=>x.classList.remove('selected'));o.classList.add('selected');state.answers[q]=o.dataset.val;}
+
+function goToResults(){
+  const m={...state.base};state.selected.forEach(p=>{m[p]=(m[p]||0)+1;});
+  const sorted=Object.entries(m).sort((a,b)=>b[1]-a[1]).slice(0,9),max=sorted[0][1];
+  const n=state.selected.size;
+  document.getElementById('resultsLede').textContent=n>0?`You selected ${n} brand${n>1?'s':''} across the better-for-you space. Here's how your choices compare to what your neighbors are most intrigued by.`:`Here is what your neighbors are most intrigued by — and what they told us about the real barriers to buying better.`;
+  const te=document.getElementById('selectionTags');te.innerHTML='';
+  state.selected.size===0?te.innerHTML='<span style="font-size:12px;color:rgba(245,243,238,.4)">No products selected</span>':state.selected.forEach(p=>{const t=document.createElement('span');t.className='stag';t.textContent=p;te.appendChild(t);});
+  const be=document.getElementById('barsContainer');be.innerHTML='';
+  sorted.forEach(([name,votes])=>{const pct=Math.round((votes/max)*100),mine=state.selected.has(name),r=document.createElement('div');r.className='bar-item';r.innerHTML=`<div class="bar-label${mine?' yours':''}">${name}${mine?' ✦':''}</div><div class="bar-track"><div class="bar-fill${mine?' yours':''}" data-w="${pct}" style="width:0%"></div></div><div class="bar-pct">${pct}%</div>`;be.appendChild(r);});
+  const ie=document.getElementById('insightPulls');ie.innerHTML='';
+  [['q1',state.q1map],['q2',state.q2map],['q3',state.q3map],['q4',state.q4map]].forEach(([qk,map])=>{const ans=state.answers[qk];if(ans&&map[ans]){const{k,t}=map[ans],c=document.createElement('div');c.className='insight-pull';c.innerHTML=`<div class="pull-kicker">${k}</div><div class="pull-text">${t}</div>`;ie.appendChild(c);}});
+  if(!state.answers.q1&&!state.answers.q2){const c=document.createElement('div');c.className='insight-pull';c.innerHTML=`<div class="pull-kicker">The Finding</div><div class="pull-text">45% said they can't tell what's real versus good marketing. <strong>That's the credibility gap. That's what The Better Index is built to close.</strong></div>`;ie.appendChild(c);}
+  goTo('screen-results');
+  setTimeout(()=>document.querySelectorAll('.bar-fill').forEach(b=>b.style.width=b.dataset.w+'%'),300);
+
+  // Send results to Formspree
+  const formData = new FormData();
+  formData.append('selections', Array.from(state.selected).join(', ') || 'None');
+  formData.append('q1_frequency', state.answers.q1 || 'Not answered');
+  formData.append('q2_barrier', state.answers.q2 || 'Not answered');
+  formData.append('q3_rewards', state.answers.q3 || 'Not answered');
+  formData.append('q4_shopping', state.answers.q4 || 'Not answered');
+  const writeins = ['writein_brain','writein_gut','writein_protein','writein_heart','writein_energy','writein_hydration'];
+  const labels = ['brain_health_writein','gut_health_writein','protein_writein','heart_writein','energy_writein','hydration_writein'];
+  writeins.forEach((id,i)=>{ const el=document.getElementById(id); if(el&&el.value.trim()) formData.append(labels[i], el.value.trim()); });
+  formData.append('total_selected', state.selected.size);
+  formData.append('timestamp', new Date().toLocaleString());
+  formData.append('_subject', 'New Better Index Survey Response');
+
+  fetch('https://formspree.io/f/xlgpkzbk', {
+    method: 'POST',
+    body: formData,
+    headers: { 'Accept': 'application/json' }
+  }).catch(()=>{}); // silent fail — never interrupts the user experience
+}
+function resetAll(){state.selected.clear();state.answers={};document.querySelectorAll('.product-card').forEach(c=>c.classList.remove('selected'));document.querySelectorAll('.option').forEach(o=>o.classList.remove('selected'));document.getElementById('selectedCount').textContent='0';progress(0);}
+</script>
+
+</body>
+</html>
